@@ -735,9 +735,20 @@ class Utils {
 public:
 
   /**
+   * Check that a value which is about to be written to the starting-line or to the headers section
+   * contains no CR and no LF char.
+   * @param what - name of the checked value. Used in the error message.
+   * @param data - pointer to the value data.
+   * @param size - size of the value.
+   * @throws - `std::runtime_error` - if the value contains CR or LF.
+   */
+  static void checkNoCRLF(const char* what, const void* data, v_buff_size size);
+
+  /**
    * Write headers map to stream.
    * @param headers
    * @param stream
+   * @throws - `std::runtime_error` - if a header name or a header value contains CR or LF.
    */
   static void writeHeaders(const Headers& headers, data::stream::ConsistentOutputStream* stream);
 
