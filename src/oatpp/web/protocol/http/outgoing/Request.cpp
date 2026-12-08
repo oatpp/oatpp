@@ -121,6 +121,9 @@ void Request::send(data::stream::OutputStream* stream){
     m_headers.put_LockFree(Header::CONTENT_LENGTH, "0");
   }
 
+  http::Utils::checkNoCRLF("request method", m_method.getData(), m_method.getSize());
+  http::Utils::checkNoCRLF("request path", m_path.getData(), m_path.getSize());
+
   oatpp::data::stream::BufferOutputStream buffer(2048);
 
   buffer.writeSimple(m_method.getData(), m_method.getSize());
@@ -202,6 +205,9 @@ oatpp::async::CoroutineStarter Request::sendAsync(std::shared_ptr<Request> _this
         m_this->m_headers.put_LockFree(Header::CONTENT_LENGTH, "0");
       }
       
+      http::Utils::checkNoCRLF("request method", m_this->m_method.getData(), m_this->m_method.getSize());
+      http::Utils::checkNoCRLF("request path", m_this->m_path.getData(), m_this->m_path.getSize());
+
       m_headersWriteBuffer->writeSimple(m_this->m_method.getData(), m_this->m_method.getSize());
       m_headersWriteBuffer->writeSimple(" /", 2);
       m_headersWriteBuffer->writeSimple(m_this->m_path.getData(), m_this->m_path.getSize());

@@ -475,11 +475,23 @@ void Parser::parseHeaderValueData(HeaderValueData& data, const oatpp::data::shar
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Utils
 
+void Utils::checkNoCRLF(const char* what, const void* data, v_buff_size size) {
+  auto chars = reinterpret_cast<const char*>(data);
+  for(v_buff_size i = 0; i < size; i ++) {
+    if(chars[i] == '\r' || chars[i] == '\n') {
+      throw std::runtime_error(std::string("[oatpp::web::protocol::http::Utils::checkNoCRLF()]: Error. CR or LF char in ") +
+                               what + ".");
+    }
+  }
+}
+
 void Utils::writeHeaders(const Headers& headers, data::stream::ConsistentOutputStream* stream) {
 
   auto& map = headers.getAll_Unsafe();
   auto it = map.begin();
   while(it != map.end()) {
+    checkNoCRLF("header name", it->first.getData(), it->first.getSize());
+    checkNoCRLF("header value", it->second.getData(), it->second.getSize());
     stream->writeSimple(it->first.getData(), it->first.getSize());
     stream->writeSimple(": ", 2);
     stream->writeSimple(it->second.getData(), it->second.getSize());
