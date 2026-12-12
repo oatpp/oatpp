@@ -96,10 +96,9 @@ ResponseHeadersReader::Result ResponseHeadersReader::readHeaders(const std::shar
   if(error.ioStatus > 0) {
     auto headersText = buffer.toString();
     oatpp::utils::parser::Caret caret (headersText);
-    http::Status status;
-    http::Parser::parseResponseStartingLine(result.startingLine, headersText.getPtr(), caret, status);
-    if(status.code == 0) {
-      http::Parser::parseHeaders(result.headers, headersText.getPtr(), caret, status);
+    http::Parser::parseResponseStartingLine(result.startingLine, headersText.getPtr(), caret, error.status);
+    if(error.status.code == 0) {
+      http::Parser::parseHeaders(result.headers, headersText.getPtr(), caret, error.status);
     }
   }
   

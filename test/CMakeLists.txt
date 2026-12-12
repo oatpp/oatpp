@@ -119,6 +119,8 @@ add_executable(oatppAllTests
         oatpp/web/mime/ContentMappersTest.hpp
         oatpp/web/protocol/http/encoding/ChunkedTest.cpp
         oatpp/web/protocol/http/encoding/ChunkedTest.hpp
+        oatpp/web/protocol/http/incoming/RequestHeadersReaderTest.cpp
+        oatpp/web/protocol/http/incoming/RequestHeadersReaderTest.hpp
         oatpp/web/server/HttpRouterTest.cpp
         oatpp/web/server/HttpRouterTest.hpp
         oatpp/web/server/ServerStopTest.cpp
