@@ -140,7 +140,7 @@ HttpProcessor::ConnectionState HttpProcessor::processNextRequest(ProcessingResou
   std::shared_ptr<protocol::http::outgoing::Response> response;
 
   if(error.status.code != 0) {
-    HttpServerError httpError(nullptr, "Invalid Request Headers");
+    protocol::http::HttpError httpError(error.status, "Invalid Request Headers");
     auto ePtr = std::make_exception_ptr(httpError);
     response = resources.components->errorHandler->handleError(ePtr);
     connectionState = ConnectionState::CLOSING;

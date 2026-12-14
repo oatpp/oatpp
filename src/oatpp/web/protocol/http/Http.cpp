@@ -314,7 +314,7 @@ oatpp::data::share::StringKeyLabelCI Parser::parseHeaderNameLabel(const std::sha
   const char* data = caret.getData();
   for(v_buff_size i = caret.getPosition(); i < caret.getDataSize(); i++) {
     v_char8 a = static_cast<v_char8>(data[i]);
-    if(a == ':' || a == ' '){
+    if(a == ':' || a == ' ' || a == '\r' || a == '\n'){
       oatpp::data::share::StringKeyLabelCI label(headersText, &data[caret.getPosition()], i - caret.getPosition());
       caret.setPosition(i);
       return label;
@@ -330,7 +330,7 @@ void Parser::parseRequestStartingLine(RequestStartingLine& line,
                                       Status& error) {
 
   auto methodLabel = caret.putLabel();
-  if(caret.findChar(' ')){
+  if(caret.findCharFromSet(" \r\n", 3) == ' '){
     line.method = oatpp::data::share::StringKeyLabel(headersText, methodLabel.getData(), methodLabel.getSize());
     caret.inc();
   } else {
@@ -339,7 +339,7 @@ void Parser::parseRequestStartingLine(RequestStartingLine& line,
   }
 
   auto pathLabel = caret.putLabel();
-  if(caret.findChar(' ')){
+  if(caret.findCharFromSet(" \r\n", 3) == ' '){
     line.path = oatpp::data::share::StringKeyLabel(headersText, pathLabel.getData(), pathLabel.getSize());
     caret.inc();
   } else {
@@ -364,7 +364,7 @@ void Parser::parseResponseStartingLine(ResponseStartingLine& line,
                                        Status& error) {
 
   auto protocolLabel = caret.putLabel();
-  if(caret.findChar(' ')){
+  if(caret.findCharFromSet(" \r\n", 3) == ' '){
     line.protocol = oatpp::data::share::StringKeyLabel(headersText, protocolLabel.getData(), protocolLabel.getSize());
     caret.inc();
   } else {

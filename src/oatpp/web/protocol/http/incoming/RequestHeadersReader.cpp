@@ -95,10 +95,9 @@ RequestHeadersReader::Result RequestHeadersReader::readHeaders(data::stream::Inp
   
   if(error.ioStatus > 0) {
     oatpp::utils::parser::Caret caret (reinterpret_cast<const char*>(m_bufferStream->getData()), m_bufferStream->getCurrentPosition());
-    http::Status status;
-    http::Parser::parseRequestStartingLine(result.startingLine, nullptr, caret, status);
-    if(status.code == 0) {
-      http::Parser::parseHeaders(result.headers, nullptr, caret, status);
+    http::Parser::parseRequestStartingLine(result.startingLine, nullptr, caret, error.status);
+    if(error.status.code == 0) {
+      http::Parser::parseHeaders(result.headers, nullptr, caret, error.status);
     }
   }
   
