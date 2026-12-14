@@ -4,11 +4,11 @@
 # https://aka.ms/yaml
 
 jobs:
-- job: ubuntu_20_04_mem_pool_on
-  displayName: 'Build - Ubuntu 20.04'
+- job: ubuntu_24_04_mem_pool_on
+  displayName: 'Build - Ubuntu 24.04'
   continueOnError: false
   pool:
-    vmImage: 'ubuntu-20.04'
+    vmImage: 'ubuntu-24.04'
   workspace:
     clean: all
   steps:
