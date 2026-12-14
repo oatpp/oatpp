@@ -136,9 +136,9 @@ public:
   static std::string parseStringToStdString(ParsingCaret& caret);
 
   /**
-   * Search for a decimal separator in the to analyze number string.
-   * @param caret - buffer to search for the decimal separator.
-   * @return - if the analyzed word has been identified as floating point number.
+   * Check whether the current JSON number has a fraction or an exponent.
+   * @param caret - position at the start of the number, preserved on return.
+   * @return - true if the number should be parsed as floating point.
    */
   static bool findDecimalSeparatorInCurrentNumber(ParsingCaret& caret);
   

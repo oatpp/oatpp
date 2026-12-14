@@ -308,6 +308,21 @@ void DeserializerTest::onRun(){
     OATPP_ASSERT(dto->any.getStoredType() == Float64::Class::getType())
     OATPP_ASSERT(fabs(dto->any.retrieve<Float64>() - 1.2345e30) < std::numeric_limits<double>::epsilon())
   }
+  OATPP_LOGd(TAG, "Any: Exponents without a decimal point")
+  {
+    auto value = mapper.readFromString<oatpp::Any>("1e-7");
+    OATPP_ASSERT(value.getStoredType() == Float64::Class::getType())
+    OATPP_ASSERT(fabs(value.retrieve<Float64>() - 1e-7) < std::numeric_limits<double>::epsilon())
+
+    auto dto = mapper.readFromString<oatpp::Object<AnyDto>>(R"({"any":1E5})");
+    OATPP_ASSERT(dto)
+    OATPP_ASSERT(dto->any.retrieve<Float64>() == 100000.0)
+
+    auto values = mapper.readFromString<oatpp::Vector<Any>>("[-2E+3,42]");
+    OATPP_ASSERT(values && values->size() == 2)
+    OATPP_ASSERT(values->at(0).retrieve<Float64>() == -2000.0)
+    OATPP_ASSERT(values->at(1).retrieve<Int64>() == 42)
+  }
   OATPP_LOGd(TAG, "Any: Big Integer")
   {
     auto dto = mapper.readFromString<oatpp::Object<AnyDto>>(R"({"any":9223372036854775807,"another":1.1})");
