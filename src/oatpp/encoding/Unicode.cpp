@@ -143,7 +143,7 @@ v_buff_size Unicode::decodeUtf8Char(v_int32 signed_code, p_char8 buffer) {
                                 ((((code >> 24 ) & 63) | 128) << 16) |
                                 ((((code >> 18 ) & 63) | 128) <<  8) |
                                  (((code >> 12 ) & 63) | 128)));
-    *(reinterpret_cast<p_int16>(&buffer[4])) = static_cast<v_int16>(htons(((((code >> 6 ) & 63) | 128) << 8) | (code & 63)));
+    *(reinterpret_cast<p_int16>(&buffer[4])) = static_cast<v_int16>(htons(((((code >> 6 ) & 63) | 128) << 8) | ((code & 63) | 128)));
     return 6;
   }
   buffer[0] = v_char8(code);
