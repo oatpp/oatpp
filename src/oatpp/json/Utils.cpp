@@ -134,6 +134,14 @@ v_buff_size Utils::calcUnescapedStringSize(const char* data, v_buff_size size, v
             errorPosition = i + 3;
             return 0;
           }
+          if(code > 0x7FFFFFFF){
+            // The widest sequence encodeUtf8Char()/decodeUtf8Char() can
+            // represent is 6 bytes / 31 bits. Anything larger would be
+            // truncated into an unrelated byte sequence.
+            errorCode = ERROR_CODE_INVALID_ESCAPED_CHAR;
+            errorPosition = i;
+            return 0;
+          }
           i += 11;
           result += encoding::Unicode::getUtf8CharSequenceLengthForCode(code);
         } else {
@@ -167,6 +175,13 @@ v_buff_size Utils::calcUnescapedStringSize(const char* data, v_buff_size size, v
               return 0;
             }
             
+          } else if(code >= 0xDC00 && code <= 0xDFFF){
+            // Lone low surrogate: a high surrogate without a following
+            // low surrogate is already rejected above. Encoding this
+            // as a 3-byte sequence would emit invalid CESU-8.
+            errorCode = ERROR_CODE_INVALID_SURROGATE_PAIR;
+            errorPosition = i;
+            return 0;
           } else {
             i += 6;
             result += encoding::Unicode::getUtf8CharSequenceLengthForCode(code);
@@ -224,7 +239,7 @@ v_buff_size Utils::escapeUtf8Char(const char* sequence, p_char8 buffer){
     buffer[0] = '\\';
     buffer[1] = 'u';
     buffer[2] = '+';
-    oatpp::encoding::Hex::writeUInt32(static_cast<v_uint32>(code), &buffer[2]);
+    oatpp::encoding::Hex::writeUInt32(static_cast<v_uint32>(code), &buffer[3]);
     return 11;
   }
 }
