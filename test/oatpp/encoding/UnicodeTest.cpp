@@ -109,6 +109,12 @@ void UnicodeTest::onRun(){
   for (v_int64 c = 67108864; c < 2147483647; c = c + 100) {
     auto size = oatpp::encoding::Unicode::decodeUtf8Char(static_cast<v_int32>(c), buff);
     OATPP_ASSERT(size == 6)
+    // Every trailing byte must be a continuation byte (10xxxxxx);
+    // encodeUtf8Char() masks with 63, so a missing high bit would
+    // otherwise round-trip silently.
+    for(v_buff_size i = 1; i < size; i++) {
+      OATPP_ASSERT((buff[i] & 0xC0) == 0x80)
+    }
     auto code = oatpp::encoding::Unicode::encodeUtf8Char(reinterpret_cast<const char*>(buff), cnt);
     OATPP_ASSERT(cnt == 6)
     OATPP_ASSERT(code == c)
