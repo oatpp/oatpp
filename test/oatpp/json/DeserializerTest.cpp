@@ -25,8 +25,10 @@
 #include "DeserializerTest.hpp"
 
 #include <cmath>
+#include <cstring>
 
 #include "oatpp/json/ObjectMapper.hpp"
+#include "oatpp/json/Utils.hpp"
 #include "oatpp/base/Log.hpp"
 #include "oatpp/macro/codegen.hpp"
 
@@ -321,6 +323,49 @@ void DeserializerTest::onRun(){
     OATPP_ASSERT(dto)
     OATPP_ASSERT(dto->any.getStoredType() == Int64::Class::getType())
     OATPP_ASSERT(dto->any.retrieve<Int64>() == -1234567890)
+  }
+
+  // Out-of-range code points in string escapes.
+  {
+    v_int64 errorCode = 0;
+    v_buff_size errorPosition = 0;
+
+    // A lone low surrogate must be rejected like a lone high
+    // surrogate, not encoded as invalid CESU-8 (ED B0 80).
+    auto result = Utils::unescapeString("\\udc00", 6, errorCode, errorPosition);
+    OATPP_ASSERT(result == nullptr)
+    OATPP_ASSERT(errorCode == Utils::ERROR_CODE_INVALID_SURROGATE_PAIR)
+
+    // \u+ escapes wider than the 31 bits a 6-byte sequence can hold
+    // must be rejected instead of truncated.
+    result = Utils::unescapeString("\\u+ffffffff", 11, errorCode, errorPosition);
+    OATPP_ASSERT(result == nullptr)
+    OATPP_ASSERT(errorCode == Utils::ERROR_CODE_INVALID_ESCAPED_CHAR)
+
+    // A valid surrogate pair still decodes.
+    result = Utils::unescapeString("\\ud83d\\ude00", 12, errorCode, errorPosition);
+    OATPP_ASSERT(errorCode == 0)
+    OATPP_ASSERT(result == "\xf0\x9f\x98\x80")
+
+    // Escaping a 5-byte sequence must produce the \u+ form that
+    // unescapeString() understands, with no trailing NUL byte, and
+    // round-trip back to the original bytes.
+    const char fiveByte[] = "\xf8\x88\x80\x80\x80";
+    auto escaped = Utils::escapeString(fiveByte, 5);
+    OATPP_ASSERT(escaped == "\\u+00200000")
+    result = Utils::unescapeString(escaped->data(), static_cast<v_buff_size>(escaped->size()), errorCode, errorPosition);
+    OATPP_ASSERT(errorCode == 0)
+    OATPP_ASSERT(result->size() == 5)
+    OATPP_ASSERT(std::memcmp(result->data(), fiveByte, 5) == 0)
+
+    // Same for a 6-byte sequence.
+    const char sixByte[] = "\xfc\x84\x80\x80\x80\x80";
+    escaped = Utils::escapeString(sixByte, 6);
+    OATPP_ASSERT(escaped == "\\u+04000000")
+    result = Utils::unescapeString(escaped->data(), static_cast<v_buff_size>(escaped->size()), errorCode, errorPosition);
+    OATPP_ASSERT(errorCode == 0)
+    OATPP_ASSERT(result->size() == 6)
+    OATPP_ASSERT(std::memcmp(result->data(), sixByte, 6) == 0)
   }
 
 }
